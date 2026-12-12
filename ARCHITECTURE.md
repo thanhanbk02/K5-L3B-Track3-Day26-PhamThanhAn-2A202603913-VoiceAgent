@@ -7,31 +7,34 @@ không ghi API key. `voice-agent submission-check` fail nếu còn chữ `TODO`.
 
 ## 1. System overview
 
-Mô tả luồng từ âm thanh người dùng đến âm thanh trả lời, gồm transport, VAD, STT, LLM, tool,
-TTS và nơi ghi transcript. Sửa sơ đồ nếu bạn thay đổi pipeline.
+**Domain:** hỏi đáp giáo dục giao dịch vàng cho người mới, rút từ bài Vantage Academy (tháng 11/2026).
+**Người dùng:** người mới tìm hiểu CFD / XAU USD, nói tiếng Việt trên Chrome.
+**Phạm vi:** khái niệm trade/CFD, pip, demo, khung giờ, đòn bẩy, chiến lược, rủi ro. **Ngoài phạm vi:** giá vàng hôm nay, thời tiết, học vụ, học phí, điểm chuẩn → từ chối, không tư vấn mua bán.
 
 ```text
-Mic ─► WebRTC ─► VAD ─► STT ─► LLM ◄──► search_knowledge
-                                │
-Loa ◄── WebRTC ◄──────── TTS ◄──┘
+Mic ─► SmallWebRTC (localhost:7860/client) ─► Silero VAD ─► Deepgram STT
+      ─► Anthropic LLM ◄──► search_knowledge (faq.md)
+      ─► Cartesia TTS ─► loa
+                         └─► logs/transcript-<session>.jsonl
 ```
-
-TODO: domain đã chọn, người dùng mục tiêu, phạm vi câu hỏi agent được trả lời.
 
 ## 2. Thành phần và cấu hình chốt
 
 | Thành phần | Provider / model | Tham số chính | Lý do chọn |
 | --- | --- | --- | --- |
-| STT | TODO | TODO | TODO |
-| LLM | TODO | TODO | TODO |
-| TTS | TODO | TODO | TODO |
-| VAD / turn-taking | TODO | TODO | TODO |
-| Knowledge base | TODO (số mục, nguồn) | `KB_TOP_K`, `KB_MIN_SCORE` | TODO |
+| STT | Deepgram `nova-2` | `AGENT_LANGUAGE=vi` | OpenAI STT hết quota; nova-2 rẻ hơn nova-3. CP5 cho thấy hay nghe sai “trade / Fed / pip”. |
+| LLM | Anthropic `claude-haiku-4-5` | `temperature=0.2`, `max_tokens=150` | Rẻ hơn Sonnet mặc định của Pipecat; 80 token làm câu cụt (session `70de62c2`). |
+| TTS | Cartesia `sonic-3.6` | voice `9626c31c-bec5-4cca-baa8-f8ba9e84c8bc`, `speed=1.0`, `vi` | Không dùng OpenAI Realtime (credit_balance_exhausted). |
+| VAD / turn-taking | Silero | `stop_secs=0.8`, `confidence=0.7`, `ALLOW_INTERRUPTIONS=true` | 0.2 cắt lời (mục 4 hàng 0). |
+| Knowledge base | 21 mục, `knowledge/faq.md` | `KB_TOP_K=1`, `KB_MIN_SCORE=0.2` | Top 3 không tăng số câu đúng trên 5 câu thử (mục 4 hàng 2). |
 
 ## 3. Grounding và an toàn
 
-TODO: system prompt bắt buộc điều gì; khi nào gọi tool; xử lý `found=false`; cách tránh
-LLM trả lời ngoài tài liệu; thông tin nào không ghi vào log.
+- `prompts.py`: mọi câu kiến thức phải gọi `search_knowledge` trước; chỉ dùng `results`; cấm markdown/emoji; tối đa 3 câu.
+- `found=false`: nói “Xin lỗi, mình chưa có thông tin này trong tài liệu” rồi gợi ý chủ đề khác. Session CP5 #1 cho thấy Haiku vẫn bịa khi STT ra câu lạ.
+- Chào / cảm ơn: không gọi tool.
+- Câu mơ hồ: hỏi lại một câu (thấy ở #2, #11, #12, #19–22).
+- `transcript.py` chỉ ghi text JSONL; không ghi audio, không ghi API key.
 
 ## 4. Thí nghiệm tuning
 
@@ -59,12 +62,16 @@ Kết luận: chốt hàng 1. Giữ `VAD_STOP_SECS=0.8`, `KB_TOP_K=1`, `LLM_MAX_
 
 | Tình huống | Hành vi mong muốn | Đã kiểm tra? |
 | --- | --- | --- |
-| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề khác | TODO |
-| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | TODO |
-| Người dùng ngắt lời | TODO | TODO |
-| Provider lỗi 401/429/timeout | TODO | TODO |
-| Người dùng im lặng lâu | TODO | TODO |
+| Câu hỏi ngoài tài liệu | Từ chối lịch sự, gợi ý chủ đề vàng | Có. CP5 #25 học phí từ chối đủ câu. #23–24 bắt đầu từ chối rồi bị cắt. #22 STT hỏng nên hỏi lại, không từ chối thời tiết. |
+| STT nghe sai / câu mơ hồ | Hỏi lại một câu ngắn | Có. CP5 #2, #11, #12, #19, #20, #21. |
+| Người dùng ngắt lời | Bot dừng (`interrupted: true`), nghe câu mới | Có. #23 và #24 trong `2d8c2401`. |
+| Provider lỗi 401/429/timeout | `voice-agent check --online` trước khi chạy | Có. OpenAI Realtime TTS trả `credit_balance_exhausted` lúc CP1; đổi Cartesia + Deepgram + Anthropic. |
+| Người dùng im lặng lâu | Bot chờ, không tự nói thêm | Có. Giữa #18 và #19 trong `2d8c2401` cách ~52 giây, không có lượt assistant xen vào. |
 
 ## 6. Reproducibility
 
-TODO: phiên bản Python, `pipecat-ai`, model, lệnh chạy, phần cứng/mạng khi đo latency.
+- Python 3.13.17 · `pipecat-ai` 1.18.0 · Windows 10 · server local, Chrome trên cùng máy.
+- Lệnh: `voice-agent run` rồi mở `http://localhost:7860/client`.
+- Cấu hình chốt: Anthropic `claude-haiku-4-5`, Deepgram `nova-2`, Cartesia `sonic-3.6`, `VAD_STOP_SECS=0.8`, `KB_TOP_K=1`, `KB_MIN_SCORE=0.2`, `LLM_TEMPERATURE=0.2`, `LLM_MAX_TOKENS=150`.
+- Transcript CP4: `e5ca5f54`, `a8af5165`, `31926470`. Transcript CP5: `2d8c2401`.
+- Latency giọng nói tới tiếng đầu: không có log TTFB DEBUG. Đo phụ gõ chữ session `43b5c6ea`: 2,36 giây trung bình trên 4 lượt có tiếng.
