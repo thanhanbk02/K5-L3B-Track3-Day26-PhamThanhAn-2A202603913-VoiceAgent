@@ -1,34 +1,67 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# FAQ giao dịch vàng cho người mới
 
-Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
-Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
+Tài liệu giáo dục, rút gọn từ bài Trade vàng cho người mới của Vantage Academy.
+Không phải lời khuyên đầu tư. Giá và số liệu trong bài gốc được cập nhật khoảng tháng 11 năm 2026.
 
-## Voice agent là gì?
-Voice agent là hệ thống trò chuyện bằng giọng nói: nghe người dùng nói, hiểu ý định, có thể gọi công cụ để lấy thông tin, rồi trả lời lại bằng giọng nói theo thời gian thực.
+## Trade vàng là gì?
+Trade vàng là mua hoặc bán vàng, hoặc sản phẩm gắn với giá vàng, để đặt cược vào hướng giá đi tiếp. Bạn có thể mua nếu kỳ vọng giá tăng, hoặc bán nếu kỳ vọng giá giảm.
 
-## Pipeline cascade STT LLM TTS hoạt động như thế nào?
-Pipeline cascade gồm ba bước nối tiếp. Speech-to-Text chuyển giọng nói thành văn bản, mô hình ngôn ngữ LLM đọc văn bản và tạo câu trả lời, sau đó Text-to-Speech đọc câu trả lời thành giọng nói. Ưu điểm là dễ thay từng thành phần và dễ debug.
+## Mã XAU USD nghĩa là gì?
+XAU là ký hiệu một troy ounce vàng. XAU USD là số đô la Mỹ cần để mua một ounce vàng, nên vàng được niêm yết giống một cặp tiền trên nền tảng forex.
 
-## Speech-to-Text STT là gì?
-Speech-to-Text, hay nhận dạng giọng nói, là mô hình chuyển âm thanh thành văn bản. Ví dụ Whisper, GPT-4o Transcribe hoặc Deepgram Nova. Chất lượng STT ảnh hưởng trực tiếp tới việc agent hiểu đúng câu hỏi.
+## Một ounce vàng nặng bao nhiêu?
+Một troy ounce vàng khoảng 31,1 gram. Ở Việt Nam vàng vật chất thường niêm yết theo lượng, một lượng bằng 37,5 gram, khoảng 1,2057 troy ounce.
 
-## Text-to-Speech TTS là gì?
-Text-to-Speech là mô hình tổng hợp giọng nói từ văn bản. Có thể chỉnh giọng đọc, tốc độ và phong cách. TTS dạng streaming giúp phát âm thanh ngay khi có câu đầu tiên, giảm thời gian chờ.
+## CFD vàng là gì?
+CFD vàng là hợp đồng thanh toán phần chênh lệch giá giữa lúc mở lệnh và đóng lệnh. Bạn không sở hữu vàng thật, có thể mở lệnh mua hoặc bán, và dùng đòn bẩy nên lãi lỗ đều bị khuếch đại.
 
-## VAD phát hiện giọng nói là gì?
-VAD, viết tắt của Voice Activity Detection, xác định lúc nào người dùng đang nói và lúc nào im lặng. Dự án này dùng Silero VAD. Tham số stop secs quyết định im lặng bao lâu thì coi là người dùng đã nói xong.
+## Trade vàng khác gì mua vàng miếng?
+Mua vàng miếng là sở hữu vàng thật, theo giá trong nước và chịu chênh lệch mua bán. Trade vàng qua CFD không sở hữu vàng, theo giá thế giới XAU USD, có thể mua hoặc bán, kèm spread, phí qua đêm và rủi ro lỗ nhanh hơn.
 
-## Độ trễ latency trong voice agent là gì?
-Độ trễ là khoảng thời gian từ lúc người dùng ngừng nói đến lúc nghe được âm thanh đầu tiên của bot. Hội thoại tự nhiên cần độ trễ dưới khoảng một giây. Độ trễ gồm thời gian chờ VAD, STT, thời gian ra token đầu tiên của LLM và thời gian ra âm thanh đầu tiên của TTS.
+## Sáu cách giao dịch vàng là gì?
+Người mới có thể chọn vàng vật chất, quỹ ETF vàng, cổ phiếu công ty khai thác, hợp đồng tương lai, quyền chọn, hoặc CFD vàng. Cách phù hợp phụ thuộc bạn muốn giữ vàng thật hay chỉ giao dịch theo giá, nắm giữ bao lâu, và chịu rủi ro đến đâu.
 
-## Làm sao để giảm độ trễ?
-Có thể giảm stop secs của VAD, chọn model LLM nhỏ và nhanh, giới hạn số token trả lời, dùng TTS streaming và đặt server gần người dùng. Đổi lại, stop secs quá nhỏ sẽ dễ cắt ngang khi người dùng ngập ngừng.
+## Vì sao giá vàng gắn với đô la Mỹ?
+Vàng thường định giá bằng đô la, nên đô la mạnh thường đè giá vàng, đô la yếu thường đỡ giá vàng. Dữ liệu kinh tế Mỹ vì thế có thể làm XAU USD biến động mạnh.
 
-## Barge-in hay ngắt lời là gì?
-Barge-in là khả năng người dùng nói chen ngang khi bot đang nói. Khi phát hiện người dùng nói, bot dừng phát âm thanh và lắng nghe câu mới. Trong dự án này bật tắt bằng biến ALLOW INTERRUPTIONS.
+## Lãi suất Fed ảnh hưởng giá vàng thế nào?
+Vàng không trả lãi. Lãi suất cao làm chi phí nắm giữ vàng tăng trong mắt một số nhà đầu tư. Quyết định lãi suất và họp báo của Fed thường khiến giá vàng dao động mạnh.
 
-## Function calling giúp gì cho voice agent?
-Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, kiểm tra đơn hàng hay đặt lịch. Nhờ vậy câu trả lời dựa trên dữ liệu thật thay vì mô hình tự đoán, giảm hiện tượng bịa thông tin.
+## Lạm phát có liên quan đến giá vàng không?
+Vàng thường được xem là công cụ giữ giá trị khi lạm phát. Số liệu giá tiêu dùng Mỹ hằng tháng ảnh hưởng kỳ vọng lãi suất, nên trader vàng hay theo dõi lịch công bố CPI.
 
-## Pipecat là gì?
-Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+## Ngân hàng trung ương mua vàng thì sao?
+Lực mua ròng của ngân hàng trung ương và dòng vốn vào quỹ ETF vàng có thể đỡ nhu cầu. Hội đồng Vàng Thế giới công bố xu hướng nhu cầu theo quý.
+
+## Nên trade vàng khung giờ nào giờ Việt Nam?
+Vàng giao dịch gần như cả tuần từ thứ Hai đến thứ Sáu, nhưng sôi động nhất lúc giao thoa phiên London và New York. Vào giờ mùa đông, khung giao thoa khoảng 20 giờ đến 24 giờ giờ Việt Nam.
+
+## Đòn bẩy CFD vàng hoạt động thế nào?
+Đòn bẩy cho phép kiểm soát vị thế lớn với tiền ký quỹ nhỏ hơn, và khuếch đại cả lãi lẫn lỗ. Đòn bẩy thấp hơn cần nhiều ký quỹ hơn nhưng có thêm khoảng đệm trước khi bị gọi ký quỹ. Đòn bẩy thấp không loại bỏ rủi ro thua lỗ.
+
+## Người mới trade vàng cần bao nhiêu vốn?
+Không có số vốn cố định. Với CFD, khối lượng nhỏ nhất thường là 0,01 lot, tức một ounce. Số ký quỹ phụ thuộc đòn bẩy tài khoản. Chỉ dùng số tiền bạn chấp nhận mất.
+
+## Có giao dịch vàng hai mươi bốn giờ không?
+Gần như liên tục từ thứ Hai đến thứ Sáu, có nghỉ ngắn mỗi ngày. CFD vàng thường và hợp đồng tương lai đóng cuối tuần. Ngoài giờ chính, spread có thể rộng hơn và thanh khoản thấp hơn.
+
+## Pip vàng XAU USD là bao nhiêu?
+Một pip của XAU USD bằng 0,01 đô la Mỹ, khác phần lớn cặp tiền dùng 0,0001. Khi đọc báo giá, giá tăng từ 4100,00 lên 4100,01 tương ứng một pip.
+
+## Tài khoản demo vàng để làm gì?
+Tài khoản demo cho đặt lệnh vàng bằng tiền ảo để quen biến động giá mà không rủi ro tiền thật. Kết quả demo không phản ánh đủ spread, trượt giá và tốc độ khớp lệnh thật.
+
+## Bảy bước trade vàng cho người mới là gì?
+Đọc báo giá XAU USD, chọn hình thức giao dịch, chọn nền tảng, luyện trên demo, lập kế hoạch cắt lỗ và khối lượng, đặt lệnh, rồi ghi chép kết quả kể cả chi phí.
+
+## Bốn chiến lược trade vàng người mới nên biết?
+Hay gặp là giao dịch theo xu hướng, giao dịch phá vỡ, giao dịch theo tin tức, và giao dịch trong biên độ. Không chiến lược nào thắng mọi lúc, nên thử kỹ trên tài khoản demo trước.
+
+## Sai lầm người mới trade vàng thường gặp?
+Sáu lỗi hay gặp là vào lệnh quá lớn, bỏ cắt lỗ, chạy theo tin nóng, quên spread và phí qua đêm, chuyển tài khoản thật quá sớm, và không ghi nhật ký giao dịch.
+
+## Trade vàng có phù hợp người mới không?
+Vàng dễ tìm giá và tin tức, nhưng biến động mạnh. CFD có đòn bẩy có thể lỗ nhanh. Người mới nên bắt đầu khối lượng nhỏ trên demo trước khi dùng tiền thật.
+
+## Trade vàng có chắc sinh lời không?
+Giao dịch vàng có thể lãi hoặc lỗ, nhiều người lỗ nhất là khi dùng đòn bẩy. Kết quả phụ thuộc thị trường, chi phí và quản lý rủi ro. Quá khứ không bảo đảm tương lai.
